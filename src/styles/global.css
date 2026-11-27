@@ -344,6 +344,11 @@ p { text-wrap: pretty; }
 
 .header-actions { display: flex; align-items: center; gap: 0.75rem; }
 
+/* Der Knopf in der Navigation ist ausschließlich für das aufgeklappte
+   Handy-Menü gedacht. Auf dem Desktop übernimmt der Knopf in
+   .header-actions – sonst stünde "Angebot anfordern" zweimal oben rechts. */
+.nav .btn { display: none; }
+
 .nav-toggle {
   display: none;
   width: 44px;
@@ -398,7 +403,7 @@ p { text-wrap: pretty; }
 
   .nav a { padding: 0.85rem 0.4rem; border-bottom: 1px solid var(--line); border-radius: 0; }
   .nav a::after { display: none; }
-  .nav .btn { margin-top: 1rem; justify-content: center; }
+  .nav .btn { display: inline-flex; margin-top: 1rem; justify-content: center; }
 
   .nav-toggle { display: grid; }
   .header-actions .btn { display: none; }
