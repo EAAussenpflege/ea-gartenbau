@@ -10,6 +10,10 @@ const { title, description } = Astro.props;
 
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 
+// Das Intro läuft nur auf der Startseite – und auch dort nur beim
+// ersten Aufruf je Browsersitzung (siehe Inline-Skript im <head>).
+const istStartseite = pathname === '/';
+
 const navLinks = [
   { href: '/', label: 'Startseite' },
   { href: '/dienstleistungen', label: 'Unsere Dienstleistungen' },
@@ -29,6 +33,25 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+
+    <!--
+      Entscheidet noch vor dem ersten Bildaufbau, ob das Intro läuft.
+      Ohne diese Markierung bleibt die Begrüßungsfläche unsichtbar – sie
+      kann die Seite also nie blockieren.
+    -->
+    <script is:inline>
+      try {
+        var aufStartseite = location.pathname === '/' || location.pathname === '/index.html';
+        var ruhigeDarstellung = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (aufStartseite && !ruhigeDarstellung && !sessionStorage.getItem('ea-intro-gesehen')) {
+          sessionStorage.setItem('ea-intro-gesehen', '1');
+          document.documentElement.classList.add('intro-laeuft');
+        }
+      } catch (fehler) {
+        /* Kein Sitzungsspeicher (z. B. privates Fenster): dann eben kein Intro. */
+      }
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
@@ -43,6 +66,25 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
   </head>
 
   <body>
+    {
+      istStartseite && (
+        <div class="intro" id="intro" aria-hidden="true">
+          <div class="intro__inhalt">
+            <img
+              class="intro__logo"
+              src="/images/logo-mark-hell.png"
+              alt=""
+              width="128"
+              height="128"
+            />
+            <span class="intro__name">EA-Außenpflege</span>
+            <span class="intro__linie" />
+            <span class="intro__claim">Garten- &amp; Außenanlagen Service</span>
+          </div>
+        </div>
+      )
+    }
+
     <div class="lesefortschritt" id="lesefortschritt" aria-hidden="true"></div>
 
     <header class="site-header" id="siteHeader">
@@ -152,6 +194,15 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
     </footer>
 
     <script>
+      // --- Intro: Sicherheitsnetz ---
+      // Die Begrüßungsfläche verschwindet eigentlich per CSS-Animation.
+      // Falls die nie startet, wird sie hier entfernt – sie soll die Seite
+      // unter keinen Umständen blockieren.
+      const intro = document.getElementById('intro');
+      if (intro) {
+        window.setTimeout(() => intro.remove(), 2200);
+      }
+
       // --- Header: Schatten beim Scrollen ---
       const header = document.getElementById('siteHeader');
       const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);

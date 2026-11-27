@@ -569,6 +569,126 @@ p { text-wrap: pretty; }
 }
 
 /* =========================================================
+   Intro beim ersten Aufruf der Startseite
+
+   Standardmäßig unsichtbar. Erst die Markierung .intro-laeuft
+   am <html>-Element blendet die Fläche ein – gesetzt wird sie
+   ausschließlich vom Inline-Skript im <head>. Ohne JavaScript
+   ist das Intro damit schlicht nicht vorhanden.
+   ========================================================= */
+
+.intro {
+  display: none;
+}
+
+.intro-laeuft .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(115% 85% at 50% 38%, #2f6342 0%, var(--green-dark) 68%);
+  will-change: transform;
+  animation: intro-vorhang 0.55s cubic-bezier(0.76, 0, 0.24, 1) 0.8s forwards;
+}
+
+.intro__inhalt {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+  animation: intro-ausblenden 0.25s ease 0.74s both;
+}
+
+.intro__logo {
+  width: clamp(62px, 14vw, 84px);
+  height: auto;
+  animation: intro-logo 0.55s cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+
+.intro__name {
+  font-size: clamp(1.25rem, 1rem + 1.4vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  animation: intro-auftauchen 0.5s ease 0.16s both;
+}
+
+.intro__linie {
+  width: clamp(90px, 22vw, 140px);
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--green) 0%, var(--accent) 100%);
+  transform-origin: center;
+  animation: intro-linie 0.45s cubic-bezier(0.76, 0, 0.24, 1) 0.3s both;
+}
+
+.intro__claim {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+  animation: intro-auftauchen 0.5s ease 0.38s both;
+}
+
+@keyframes intro-logo {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-auftauchen {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-linie {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-ausblenden {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Der Vorhang fährt nach oben weg und gibt den Blick auf das Titelbild frei. */
+@keyframes intro-vorhang {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Sicherheitsnetz: Wer Bewegung reduziert haben möchte, sieht kein Intro. */
+@media (prefers-reduced-motion: reduce) {
+  .intro-laeuft .intro {
+    display: none;
+  }
+}
+
+/* =========================================================
    Lesefortschritt am oberen Bildschirmrand
    ========================================================= */
 
